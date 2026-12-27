@@ -1,0 +1,36 @@
+{
+  "commit_scope": "exact upstream content match; original local installation commit unknown",
+  "files": [
+    {
+      "bytes": 15843,
+      "git_blob": "0028cc2956b818a47ece11626c9473b97196e838",
+      "installed_copy_byte_identical": true,
+      "modifications": "none",
+      "path": "cli_anything/sims4/utils/preview_bundle.py",
+      "sha256": "c68103fc234689962fc60cff171e3fa5c9a7072b60dd20ae65bbb7e892423cf5",
+      "source_url": "https://github.com/HKUDS/CLI-Anything/blob/34f519533bc175d2fe287ab8316b0dd99bb9cc43/cli-anything-plugin/preview_bundle.py",
+      "upstream_path": "cli-anything-plugin/preview_bundle.py"
+    },
+    {
+      "bytes": 21756,
+      "git_blob": "bc1fb6d1d93fe6f46f97e8a0cd512ddc4371ad25",
+      "installed_copy_byte_identical": true,
+      "modifications": "none",
+      "path": "cli_anything/sims4/utils/repl_skin.py",
+      "sha256": "ae7c212948eb043bd8b23ad6eb63662b5d5b3b00aa52cf655033da1b90b9e583",
+      "source_url": "https://github.com/HKUDS/CLI-Anything/blob/34f519533bc175d2fe287ab8316b0dd99bb9cc43/cli-anything-plugin/repl_skin.py",
+      "upstream_path": "cli-anything-plugin/repl_skin.py"
+    }
+  ],
+  "license_bytes": 11357,
+  "license_original_path": "cli-anything-plugin/LICENSE",
+  "license_sha256": "0cff1a8ac2a381870a2c57cbe9b25f95bea0925b39b7fbf6a04ec23df7c77760",
+  "license_spdx": "Apache-2.0",
+  "license_url": "https://github.com/HKUDS/CLI-Anything/blob/34f519533bc175d2fe287ab8316b0dd99bb9cc43/cli-anything-plugin/LICENSE",
+  "notice_scope": "Complete upstream tree, applicable root and cli-anything-plugin directories",
+  "root_and_plugin_license_identical": true,
+  "schema": "cli-anything-vendor-provenance-1",
+  "upstream_commit": "34f519533bc175d2fe287ab8316b0dd99bb9cc43",
+  "upstream_notice_present": false,
+  "upstream_repository": "https://github.com/HKUDS/CLI-Anything"
+}

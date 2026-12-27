@@ -84,7 +84,8 @@ class Service:
             doc = inspect.getdoc(fn)
             if name in self.actions or not doc:
                 raise ValueError("Operation needs a unique ID and description: " + name)
-            hints = get_type_hints(fn)
+            # Keep constraints and validators attached to top-level Annotated fields.
+            hints = get_type_hints(fn, include_extras=True)
             fields = {}
             for arg in inspect.signature(fn).parameters.values():
                 if arg.name in {"dispatch_id", "execute_write"} or arg.kind not in (
@@ -200,9 +201,10 @@ def connect(config: str | Path, grants: set[str] | None = None) -> Service:
     app = Service(ctx)
     from cli_anything.sims4.core import devtools, export, live, mods, project, game, saves, menus, workflows
     from cli_anything.sims4.core import gameplay, screen, cas_sync, owner_apply, seatweave, transfer
-    from cli_anything.sims4.core import arrival, notices, cas_room, occult_owners, runtime_profile, visual_compare, verified_forms
+    from cli_anything.sims4.core import arrival, notices, cas_room, cas_focus, occult_owners, runtime_profile
+    from cli_anything.sims4.core import visual_compare, verified_forms, form_draft
     for module in (owner_apply, seatweave, transfer, arrival, notices, cas_room, occult_owners, runtime_profile,
-                   visual_compare, verified_forms):
+                   visual_compare, verified_forms, form_draft, cas_focus):
         module.register(app, ctx)
     for adapter in (project, game, saves, live, mods, export, devtools, menus, workflows, gameplay, screen, cas_sync):
         adapter.register(app, ctx)

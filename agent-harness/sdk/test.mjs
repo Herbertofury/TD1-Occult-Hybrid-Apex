@@ -33,7 +33,16 @@ const camel = name => name.replace(/_([a-z0-9])/g, (_, letter) => letter.toUpper
 const slot = { document: { kind: 'save', name: 'NeverOpened.save', revision: 'a'.repeat(64) },
   sim_id: '1', sim_revision: 'b'.repeat(64), form: { kind: 'occult', index: 0, occult_type: null },
   form_revision: 'c'.repeat(64), outfit: null };
+const journal = { name: 'local.casappearance', sha256: 'a'.repeat(64), revision: 'b'.repeat(64) };
+const whole = { kind: 'whole_outfit', outfit: { outfit_index: 0, outfit_id: '0x0000000000000001',
+  outfit_sha256: 'c'.repeat(64) }, rows: [{ part_index: 0, color: { kind: 'channel', channel: 'hue', bits: 1024 } }] };
 const unionCases = [
+  ['form_draft_rebase_review',
+    { sourceId: 'offline', current: journal, incoming: journal, scope: { kind: 'all' }, choices: [] },
+    { source_id: 'offline', current: journal, incoming: journal, scope: { kind: 'all' }, choices: [] },
+    { scope: { kind: 'rows', rows: [{ part_index: 1 }] } }],
+  ['form_draft_review', { sourceId: 'offline', archive: journal, edits: whole },
+    { source_id: 'offline', archive: journal, edits: whole }, { edits: { kind: 'rows', rows: [false] } }],
   ['save_draft', { save: 'NeverOpened.save', ids: null, source: 'copies' },
     { save: 'NeverOpened.save', ids: null, source: 'copies' }, { ids: [1] }],
   ['sim_relationship_track', { worldRevision: 'observed', simId: '1', targetSimId: '2', trackId: null },
@@ -51,7 +60,9 @@ const unionCases = [
 test('all read conveniences preserve upstream generation and complete unions', async () => {
   const names = Object.keys(OPERATIONS).filter(name => OPERATIONS[name].scope === 'read');
   const functions = Object.keys(reads).filter(name => typeof reads[name] === 'function');
-  assert.equal(names.length, 98);
+  assert.equal(names.length, 102);
+  assert.ok(names.includes('form_draft_rebase_review'));
+  assert.ok(names.includes('form_draft_inspect') && names.includes('form_draft_restore'));
   assert.ok(names.includes('verified_forms_export'));
   assert.ok(names.includes('game_launch_health'));
   assert.ok(names.includes('visual_compare'));

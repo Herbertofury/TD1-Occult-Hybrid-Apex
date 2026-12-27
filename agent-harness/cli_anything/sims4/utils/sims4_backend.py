@@ -56,6 +56,7 @@ def separate(a: Path, b: Path) -> bool:
 
 
 BINARIES = {"editor": "cas-project", "save_editor": "cas-save", "transfer": "cas-transfer",
+            "form_draft": "cas-form-draft",
             "external": "external-cas", "link": "external-cas-live", "cas_link": "external-cas-cas"}
 SCOPES = frozenset({"read", "project", "preview", "live", "launch", "save", "exit"})
 
@@ -75,6 +76,7 @@ class Context:
     external: Path | None = None
     editor: Path | None = None
     save_editor: Path | None = None
+    form_draft: Path | None = None
     transfer: Path | None = None
     link: Path | None = None
     cas_link: Path | None = None

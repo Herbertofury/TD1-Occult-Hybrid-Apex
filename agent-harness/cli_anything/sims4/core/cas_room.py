@@ -417,13 +417,33 @@ def _photo(ctx, revision: str, origin: dict) -> dict:
     return value
 
 
-def _upper_body(person: dict) -> dict | None:
+def _upper_body(person: dict, image: Image.Image | None = None) -> dict | None:
     """The top garment hit region in the qualified full-height adult view."""
     left,top,right,bottom=person["torso_bounds"]
     x=(left+right)//2
     y=top+(bottom-top)//3
     if right-left<48 or bottom-top<220 or not (left+16<x<right-16 and top+32<y<bottom-32):
         return None
+    if image is not None:
+        # A raised arm or a swinging leg can offset the center of a full-body
+        # silhouette. Find a continuous interior patch on the garment itself.
+        # Both the original anatomical bounds and the fresh-image gate apply.
+        sample=top+round((bottom-top)*.40)
+        radius=min(190, right-left+80)
+        start=max(0, x-radius)
+        stop=min(image.width, x+radius)
+        if top+32<sample<bottom-32 and 18<=sample<image.height-18:
+            band=image.crop((start,sample-17,stop,sample+18)).convert('RGB')
+            pixels=band.load()
+            runs=_runs([all(max(pixels[i,j])<105 for j in range(0,35,3)) for i in range(band.width)])
+            inside=[(start+a,start+b) for a,b in runs
+                    if 72<=b-a<=270 and start+a<x<start+b and a>0 and b<band.width]
+            if len(inside)==1:
+                a,b=inside[0]
+                lo,hi=max(left+17,a+25),min(right-17,b-25)
+                if lo<=hi:
+                    x=max(lo,min(hi,(a+b)//2))
+                    y=sample
     return {"x":x,"y":y,"bounds":[left,top,right,bottom]}
 
 
@@ -517,7 +537,7 @@ def _analyze(ctx, observed: dict, origin: dict) -> dict:
         palette=({"visible":True,"rainbow_track_bounds":controls["hue"]["bounds"],"actions_qualified":True,
                   "hue":controls["hue"],"swatches":controls["swatches"]} if controls["expanded"] else None)
         actions={"cancel":exits["cancel"],"accept":exits["accept"]}
-        if not catalog and not controls["expanded"] and "tops" not in labels and (body:=_upper_body(person)):
+        if not catalog and not controls["expanded"] and "tops" not in labels and (body:=_upper_body(person,image)):
             actions["open-tops"]=body
         if controls["toggle"]:
             actions["close-swatches" if controls["expanded"] else "open-swatches"]=controls["toggle"]
@@ -620,7 +640,8 @@ def _return_read(session, origin: dict, action: str, ctx=None) -> dict:
         if paired is not None or ctx is None or not transient:
             raise ValueError("An exact slot-zero return is required for the selected hybrid.")
         from . import cas_selected_hybrid
-        review = cas_selected_hybrid.returned(ctx, session, origin["selected_hybrid"], action)
+        review = cas_selected_hybrid.returned(ctx, session, origin["selected_hybrid"], action,
+                                              origin=origin, live=live)
         return dict(review, native_live_return_verified=bool(review.get("native_visit_state")),
                     complete_cancel_preservation_verified=review["ok"] if action=="cancel" else None,
                     returned_under_scratch_slot=True, runtime_slot=0, original_slot=target["slot_id"],

@@ -9,6 +9,19 @@ export function checkPublicTypes(client: Sims4Client) {
   client.execute('project_open', { project: 'SdkDraft', generation: 0 },
     { execute_write: true, dispatch_id: 'unique_dispatch_001' });
   reads.projectHistory({ seat: 'SdkTest' }, { client });
+  const draft = { name: 'copy.casappearance', revision: '0'.repeat(64), sha256: '1'.repeat(64) };
+  const incoming = { ...draft, name: 'incoming.casappearance' };
+  const target = { outfit_index: 0, part_index: 4 };
+  const outfit = { outfit_index: 0, outfit_id: '0x0000000000000001', outfit_sha256: '2'.repeat(64) };
+  reads.formDraftReview({ sourceId: 'current', archive: draft, edits: { kind: 'whole_outfit', outfit,
+    rows: [{ part_index: 0, color: { kind: 'channel', channel: 'hue', bits: 100 } }] } }, { client });
+  reads.formDraftRebaseReview({ sourceId: 'current', current: draft, incoming,
+    scope: { kind: 'rows', rows: [target] },
+    choices: [{ key: { row: target, field: 'part' }, choice: 'keep_current' }] }, { client });
+  // @ts-expect-error every rebase choice needs an exact field and occurrence
+  reads.formDraftRebaseReview({ sourceId: 'current', current: draft, incoming, scope: {kind: 'all'}, choices: [true] }, {client});
+  // @ts-expect-error the editor needs an exact archive revision
+  reads.formDraftReview({ sourceId: 'current', archive: 'copy', edits: { kind: 'rows', rows: [] } }, { client });
   reads.saveDraft({ save: 'Sample.save', ids: null }, { client });
   reads.simRelationshipTrack({ worldRevision: 'r', simId: '1', targetSimId: '2', trackId: null }, { client });
   reads.studioItems({ simId: '1', form: 1, expectedRevision: 'r', outfitIndex: null }, { client });

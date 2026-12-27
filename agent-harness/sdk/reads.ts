@@ -270,6 +270,51 @@ export async function casStatus<Options extends CallOptions = Record<never, neve
   }), { ...options, allowWrites: false }) as Promise<ClientResult<unknown, Options>>;
 }
 
+export interface FormDraftInspectArgs {
+  sourceId: string;
+}
+
+/**
+ * Check a pinned save and sealed export, including any forms absent from the native save.
+ *
+ * Operation `form_draft_inspect`.
+ *
+ * Args:
+ *   sourceId (source_id): Exact source id from the current selection.
+ */
+export async function formDraftInspect<Options extends CallOptions = Record<never, never>>(
+  values: FormDraftInspectArgs,
+  options?: Options,
+): Promise<ClientResult<unknown, Options>> {
+  return call(SITE, "form_draft_inspect", _args({
+    source_id: values.sourceId,
+  }), { ...options, allowWrites: false }) as Promise<ClientResult<unknown, Options>>;
+}
+
+export interface FormDraftRestoreArgs {
+  sourceId: string;
+  archive: Record<string, unknown>;
+}
+
+/**
+ * Reopen a hashed journal and verify its full history, outfit identities and rows.
+ *
+ * Operation `form_draft_restore`.
+ *
+ * Args:
+ *   sourceId (source_id): Exact source id from the current selection.
+ *   archive: Archive for form draft restore.
+ */
+export async function formDraftRestore<Options extends CallOptions = Record<never, never>>(
+  values: FormDraftRestoreArgs,
+  options?: Options,
+): Promise<ClientResult<unknown, Options>> {
+  return call(SITE, "form_draft_restore", _args({
+    source_id: values.sourceId,
+    archive: values.archive,
+  }), { ...options, allowWrites: false }) as Promise<ClientResult<unknown, Options>>;
+}
+
 /**
  * Observe registered EA app and game readiness without launching, restarting, or submitting input.
  *
@@ -2154,6 +2199,30 @@ function _unionArgs(values: object, mapping: Record<string, string>): Record<str
   const object = values as Record<string, unknown>;
   for (const key of Object.keys(object)) if (!Object.hasOwn(mapping, key)) throw new TypeError("Unknown read argument: " + key);
   return Object.fromEntries(Object.entries(mapping).filter(([key]) => object[key] !== undefined).map(([key, wire]) => [wire, object[key]]));
+}
+export type FormDraftRebaseReviewArgs = {
+  "sourceId": InputByOperation["form_draft_rebase_review"]["source_id"];
+  "current": InputByOperation["form_draft_rebase_review"]["current"];
+  "incoming": InputByOperation["form_draft_rebase_review"]["incoming"];
+  "scope": InputByOperation["form_draft_rebase_review"]["scope"];
+  "choices": InputByOperation["form_draft_rebase_review"]["choices"];
+};
+/** Compare two detached branches with their verified base. Pass an empty choice list to inspect conflicts. Operation form_draft_rebase_review. Union input types come from the exact local contract. */
+export async function formDraftRebaseReview<Options extends CallOptions = Record<never, never>>(
+  values: FormDraftRebaseReviewArgs, options?: Options,
+): Promise<ClientResult<unknown, Options>> {
+  return call(SITE, "form_draft_rebase_review", _unionArgs(values, {"sourceId":"source_id","current":"current","incoming":"incoming","scope":"scope","choices":"choices"}), { ...options, allowWrites: false });
+}
+export type FormDraftReviewArgs = {
+  "sourceId": InputByOperation["form_draft_review"]["source_id"];
+  "archive": InputByOperation["form_draft_review"]["archive"];
+  "edits": InputByOperation["form_draft_review"]["edits"];
+};
+/** Preview exact affected rows and obtain a proof for one, several or all rows of an outfit. Operation form_draft_review. Union input types come from the exact local contract. */
+export async function formDraftReview<Options extends CallOptions = Record<never, never>>(
+  values: FormDraftReviewArgs, options?: Options,
+): Promise<ClientResult<unknown, Options>> {
+  return call(SITE, "form_draft_review", _unionArgs(values, {"sourceId":"source_id","archive":"archive","edits":"edits"}), { ...options, allowWrites: false });
 }
 export type SaveDraftArgs = {
   "save": InputByOperation["save_draft"]["save"];

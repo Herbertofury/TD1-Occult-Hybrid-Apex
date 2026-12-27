@@ -25,10 +25,12 @@ try {
 
 Every current operation has generated argument types in `contracts.ts`, including nullable values, arrays, nested records and enums. Runtime checks reject coercion and unknown arguments before sending. JavaScript integer inputs must be safe integers; identifiers exposed as strings retain all digits. Responses preserve the server envelope (`ok`, `state`, `result` or `error`); result fields remain open because the published schema does not specify them. Backend refusals are returned as envelopes; local validation and transport failures throw.
 
-All **98 read operations have typed named conveniences**. API-Anything 0.12.0 generates its 92 supported conveniences unchanged apart from the reviewed local transport/result adaptation. The generator adds the six union conveniences below using indexed `InputByOperation` types from the same authoritative schema. Camel-case arguments match the supported conveniences; nullable and nested fields retain their exact wire types. All calls use the same client contract fingerprint, strict argument validator and child transport. No function calls API-Anything's web/network/browser runtime. Synthetic `.invalid` recipe URLs are generation metadata and are never executed.
+All **102 read operations** have typed functions. API-Anything 0.12.0 generates 94 of them. The local generator uses the authoritative schema for the eight union inputs below. Every function uses the same fingerprint, strict argument validator and local child process. The recipe URLs are inert metadata.
 
 | Convenience | Preserved union |
 | --- | --- |
+| `reads.formDraftReview(...)` | Selected rows or every occurrence in one exact outfit, with packed colors or individual channels |
+| `reads.formDraftRebaseReview(...)` | All rows or selected occurrences, with individual field choices |
 | `reads.saveDraft(...)` | `ids: string[] \| null` |
 | `reads.simRelationshipTrack(...)` | `trackId: string \| null` |
 | `reads.studioItems(...)` | `outfitIndex: number \| null` |
@@ -36,7 +38,7 @@ All **98 read operations have typed named conveniences**. API-Anything 0.12.0 ge
 | `reads.transferReview(...)` | Nested form variants, nullable outfits and optional nullable `base` |
 | `reads.visualCompare(...)` | Optional map of named pixel rectangles, or `null` for the full image |
 
-For example, `reads.simRelationshipTrack({worldRevision, simId, targetSimId, trackId:null}, {client})` preserves an explicit null; omitting `trackId` omits that wire argument. The six supplemental wrappers reject unknown top-level arguments instead of silently dropping them. `generation.json` records the 92 upstream reads, six supplemental names and 98/98 coverage. The existing `client.read()` interface remains available with snake-case wire arguments.
+`reads.simRelationshipTrack({worldRevision, simId, targetSimId, trackId:null}, {client})` preserves an explicit null. Omitting `trackId` omits that wire argument. The supplemental functions reject unknown top-level arguments. `generation.json` records exact coverage. Use `client.read()` for snake-case wire arguments.
 
 Regenerate after registry/signature/scope changes, using the existing package:
 
@@ -46,4 +48,4 @@ node generate.mjs --cli ABSOLUTE_CLI --config ABSOLUTE_CONFIG --api-anything-roo
 
 For an already approved export, replace `--cli ... --config ...` with `--openapi ABSOLUTE_OPENAPI_JSON`. Regeneration uses `parseSite`, `describeOperation` and `generateClient`, retains the original upstream generated source and descriptions in the evidence folder, and emits a contract fingerprint. It does not install anything or persist a website catalog. Review generated diffs with source contract changes.
 
-Tests require `SIMS4_CLI`, `SIMS4_CONFIG` and `SIMS4_SDK_EVIDENCE` as absolute paths. Run `node --experimental-strip-types --test test.mjs`. They derive a read-only configuration with new project/journal folders under the evidence directory and omit all game, Tray, profile and pairing bindings. Tests enumerate every read convenience, validate successful union serialization at the local child seam, and exercise malformed/null/nested inputs. All six union conveniences also make actual correlated child roundtrips whose native requests are safely refused by the offline configuration; those refusals do not qualify in-game behavior. Other real child reads cover bridge status, project history and UI workflows. No mutation is executed. `test-types.ts` checks positive and negative TypeScript cases for every supplemental union.
+Tests require `SIMS4_CLI`, `SIMS4_CONFIG` and `SIMS4_SDK_EVIDENCE` as absolute paths. Run `node --experimental-strip-types --test test.mjs`. They derive a read-only configuration with new project/journal folders under the evidence directory and omit all game, Tray, profile and pairing bindings. Tests enumerate every read convenience, validate successful union serialization at the local child seam, and exercise malformed/null/nested inputs. All eight union conveniences also make actual correlated child roundtrips whose native requests are safely refused by the offline configuration. Those refusals do not qualify in-game behavior. Other real child reads cover bridge status, project history and UI workflows. No mutation is executed. `test-types.ts` checks positive and negative TypeScript cases for every supplemental union.

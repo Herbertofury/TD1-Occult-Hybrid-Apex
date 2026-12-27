@@ -2,6 +2,12 @@
 
 The shared registry exposes the Sims 4 game, Apex game-thread operations and External CAS native file operations through the same typed contract. Use the local CLI for one-shot tasks, stdio MCP for a tool host, the Python SDK for in-process use, or `bridge-stream` for a client-owned JSONL connection. The TypeScript SDK uses the same stream.
 
+## Working with a Sim
+
+[Independent form drafts](FORM_DRAFTS.md) covers sealed sources, selective color and part edits, conflict choices and undoable merges. Use the separate Live owner tools for game-thread review and Apply.
+
+The existing household editor can initially show the other member. After a bound selected-hybrid entry, `cas_room_focus` verifies the two household portraits, selects the intended member when needed and rechecks the visible name. This operation cannot edit an appearance or authorize an exit. Use `cas_room_inspect` for a fresh observation before the next action.
+
 ## Use the local runtime
 
 Use the existing project's Python 3.13+ harness environment. For a new approved development environment, install from this checkout with `python -m pip install -e ./agent-harness` from the repository root. Obtain the reviewed `.local.json` binding from the workstation owner. It specifies allowed scopes, reviewed native executable pins, and separate local workspace and scratch roots. Supply it through `SIMS4_CONFIG` or pass `--config FILE` as the first option. Keep binding files and private outputs in the approved local workspace. [Local data and retention](DATA-PROTECTION.md)

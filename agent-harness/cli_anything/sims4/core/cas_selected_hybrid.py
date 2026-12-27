@@ -394,7 +394,44 @@ def _compare(first, last):
         changed_wrapper_ids=[lane for lane in first['forms'] if first['forms'][lane]['wrapper_id'] != last['forms'][lane]['wrapper_id']])
 
 
-def returned(ctx, session, bound, action):
+def _cancel_client_continuity(ctx, bound, visit, previous, current, action, origin, live):
+    """Prove the new distributor client came from this exact native discard."""
+    from . import cas_room, cas_cancel
+    if current['client_id'] == previous['client_id']:
+        return None
+    if (action != 'cancel' or not isinstance(origin, dict) or origin.get('selected_hybrid') != bound
+            or not isinstance(live, dict) or visit.get('state') != 'verified'
+            or previous['save_slot'] != bound['target']['slot_id'] or current['save_slot'] != 0
+            or any(current[k] != previous[k] for k in ('sim_now_ticks','save_guid','household_id','zone_id'))
+            or any(live.get(k) != current[k] for k in current) or live.get('clock_speed') != 0
+            or live.get('sim', {}).get('id') != bound['target']['sim_id']):
+        raise ValueError('A replacement client requires the same paused household, timeline and confirmed Cancel.')
+    before, after = _id(previous['client_id']), _id(current['client_id'])
+    decision = visit.get('editor_decision') or {}
+    if (decision.get('kind') != 'cancel' or decision.get('source') != 'game-owned-discard-controls'
+            or decision.get('entry_serial') != bound['entry_serial'] or decision.get('visit_id') != bound['visit_id']
+            or visit.get('automatic') is not True or visit.get('acceptance_inferred') is not False
+            or visit.get('save_file_written') is not False or visit.get('bank_written') is not False):
+        raise ValueError('The replacement client has no exact native companion Cancel decision.')
+    uid = _hex(origin['origin_id'],32,'bound CAS origin')
+    root = cas_room._root(ctx)
+    path = plain(root / ('return-' + uid + '.json'))
+    sha = checksum(path)
+    cancel = cas_room._read(path)
+    verified = cas_cancel.confirmed_discard(ctx, origin, sha)
+    discard = plain(root / ('discard-edits-' + uid + '.json'))
+    message = cas_room._read(discard).get('native_decision') or {}
+    if (checksum(path) != sha or checksum(discard) != verified['proof_sha256']
+            or message.get('state') != 'discard-intent-observed' or message.get('ok') is not True
+            or message.get('decision') != decision
+            or decision.get('cancel_request_id') != cancel.get('native_request_id')
+            or decision.get('discard_request_id') != verified['native_request_id']):
+        raise ValueError('The recorded Cancel or discard control belongs to a different visit.')
+    return dict(previous_client=before, return_client=after, same_paused_tick=True,
+                cancel_sha256=sha, confirmed_discard_sha256=verified['proof_sha256'])
+
+
+def returned(ctx, session, bound, action, *, origin=None, live=None):
     """Compare fresh slot-zero state after the controller's independently verified return.
 
     This establishes appearance content equality, never a native editor decision.
@@ -416,7 +453,9 @@ def returned(ctx, session, bound, action):
         refs['selected_after'], selected = _observe(ctx, session, target, pair, sid, 0, True)
         refs['peer_after'], ordinary = _observe(ctx, session, target, pair, peer, 0, False)
         _pair(selected, ordinary)
-        if (any(selected['scope'][key] != row['scope'][key] for key in ('zone_id','client_id','save_guid','household_id')) or
+        continuity = _cancel_client_continuity(ctx, bound, before_visit, row['scope'], selected['scope'],
+                                               action, origin, live)
+        if (any(selected['scope'][key] != row['scope'][key] for key in ('zone_id','save_guid','household_id')) or
                 len({owner['request_id'] for owner in (first, second, selected, ordinary)}) != 4 or
                 (_preservation(session).get('companion_visit') or {}) != before_visit or
                 _disk(ctx, target, pair, peer) != row['disk'] or _sealed(ctx, session, target, pair) != row['seal']):
@@ -446,6 +485,7 @@ def returned(ctx, session, bound, action):
               before_visit.get('save_file_written') is False and before_visit.get('bank_written') is False)
     return dict(ok=stable if action == 'cancel' else False, action=action, runtime_slot=0,
         selected_hybrid_preserved=stable, ordinary_peer_appearance_equal=unchanged(human_changes),
+        client_continuity=continuity,
         selected_hybrid_comparison=hybrid_changes, ordinary_peer_comparison=human_changes,
         observations={**refs, 'selected_before':row['selected_before'], 'peer_before':row['peer_before']},
         native_visit_state=before_visit['state'], expected_edit_verified=False, editor_decision_inferred=False,

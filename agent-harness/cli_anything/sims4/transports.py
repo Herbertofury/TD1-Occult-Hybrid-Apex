@@ -58,7 +58,7 @@ def typed_adapter(api: Service, op: Operation, *, mcp: bool = False) -> Callable
         return response
 
     parameters = [
-        inspect.Parameter(name, inspect.Parameter.KEYWORD_ONLY, annotation=field.annotation,
+        inspect.Parameter(name, inspect.Parameter.KEYWORD_ONLY, annotation=field.rebuild_annotation(),
                           default=inspect.Parameter.empty if field.is_required() else field.default)
         for name, field in op.args.model_fields.items()
     ]
